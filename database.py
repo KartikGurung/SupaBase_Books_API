@@ -1,0 +1,18 @@
+import os
+
+from dotenv import load_dotenv
+from supabase import Client, create_client
+
+# Load Supabase configuration from environment variables and ensure the
+# required credentials are available before the client is used.
+load_dotenv()
+
+supabase_url = os.getenv("SUPABASE_URL")
+supabase_key = os.getenv("SUPABASE_KEY")
+
+if not supabase_url or not supabase_key:
+    raise RuntimeError(
+        "SUPABASE_URL or SUPABASE_KEY are not defined in .env"
+    )
+
+supabase : Client = create_client(supabase_url, supabase_key)
