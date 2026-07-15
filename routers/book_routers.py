@@ -64,10 +64,7 @@ def update_book(book_id: int, book: BookUpdate):
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to update the book")
     
     if not response.data:
-        raise HTTPException(
-            status_code=404,
-            detail="Book Not Found"
-        )
+        raise HTTPException(status_code=404,detail="Book Not Found")
     
     return {
         "message" : "Book Updated Sucessfully",
@@ -80,10 +77,7 @@ def patch_book(book_id: int, book: BookPatch):
     patch_book = book.model_dump(exclude_unset=True)
     
     if not patch_book:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="No fields provided for update"
-        )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail="No fields provided for update")
 
     try:
         response = supabase.table("books").update(patch_book).eq("id", book_id).select("*").execute()
@@ -91,12 +85,26 @@ def patch_book(book_id: int, book: BookPatch):
     except Exception as error:
         print("Book Patch error:", error)
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Book Not Patched")
+    
     if not response.data:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Book not found"
-            )
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="Book not found")
     return {
         "message" : "Book Patched Sucessfully",
+        "book" : response.data[0]
+    }
+
+@router.delete('/{book_id}', response_model=BookActionResponse, status_code=status.HTTP_200_OK)
+def delete_book(book_id: int):
+    try:
+        response = supabase.table("books").delete().eq("id", book_id).select("*").execute()
+    
+    except Exception as error:
+        print("Error in deleting the book:", error)
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Unable to delete the book")
+    
+    if not response.data:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book Not Found")
+    return {
+        "message" : "Book Deleted Sucessfully",
         "book" : response.data[0]
     }
