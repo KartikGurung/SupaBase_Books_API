@@ -6,7 +6,7 @@ from security import(hash_Password, verify_Password)
 # API router Instcance
 router = APIRouter(
     prefix='/auth',
-    tage=["Auth"]
+    tags=["Auth"]
 )
 
 
