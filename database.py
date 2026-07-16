@@ -3,6 +3,7 @@ import os
 from dotenv import load_dotenv
 from supabase import Client, create_client
 
+
 # Load Supabase configuration from environment variables and ensure the
 # required credentials are available before the client is used.
 load_dotenv()

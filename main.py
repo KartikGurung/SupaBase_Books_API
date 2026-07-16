@@ -1,6 +1,6 @@
 from fastapi import FastAPI
-from database import supabase
 from routers.book_routers import router as book_routers
+from routers.auth_routers import router as auth_routers
 
 app = FastAPI(
     title="SupaBase Book API",
@@ -9,6 +9,7 @@ app = FastAPI(
 )
 
 app.include_router(book_routers)
+app.include_router(auth_routers)
 
 @app.get('/', tags=["Root"])
 def home():
