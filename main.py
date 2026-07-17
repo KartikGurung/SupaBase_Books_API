@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from routers.book_routers import router as book_routers
 from routers.auth_routers import router as auth_routers
 
+# Book / User FastApi
 app = FastAPI(
     title="SupaBase Book API",
     description= "Supabase Book API with FastAPI",

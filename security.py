@@ -10,4 +10,3 @@ def hash_Password(password: str) -> str:
 # To verify the Password :
 def verify_Password(original_password: str, hashed_password: str) -> bool:
     return password_hash.verify(original_password, hashed_password)
-
