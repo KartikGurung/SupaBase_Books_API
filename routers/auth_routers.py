@@ -4,13 +4,15 @@ from models.user_models import (UserRegister, UserLogin, UserActionResponse)
 from security import(hash_Password, verify_Password)
 
 # API router Instcance
+
 router = APIRouter(
     prefix='/auth',
     tags=["Auth"]
 )
 
 
-# Register User
+# User Register(/register)
+
 @router.post('/register', response_model=UserActionResponse, status_code=status.HTTP_201_CREATED)
 def register_user(user: UserRegister):
     normalized_email = str(user.email).strip().lower()
@@ -18,7 +20,7 @@ def register_user(user: UserRegister):
         existing_user_response = supabase.table("users").select("id").eq("email", normalized_email).execute()
     
     except Exception as error:
-        print("Registration:",error)
+        print("Registration error:",error)
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Unable to register user")
     
     if existing_user_response.data:
@@ -30,12 +32,15 @@ def register_user(user: UserRegister):
     
     except Exception as error:
         print("Hashing error: ",error)
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Unable to register user")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to hash the password")
 
 # User Object
     user_data = {
         "full_name" : user.full_name.strip(),
         "email" : normalized_email,
+        
+        # Given by backend
+
         "password_hash" : hashed_password,
         "role" : "user",
         "is_active" : True
@@ -51,7 +56,52 @@ def register_user(user: UserRegister):
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Unable to create user")
     
     return {
-        "message": "Registration sucessfull",
+        "message": "Registration successful",
         "user" : created_user_response.data[0]
     }
 
+# User Login (/login)
+@router.post("/login", response_model=UserActionResponse, status_code=status.HTTP_200_OK)
+def user_login(user: UserLogin):
+    normalized_email = str(user.email).strip().lower()
+
+    try:
+        user_response = supabase.table("users").select("*").eq("email", normalized_email).execute()
+    
+    except Exception as error:
+        print("Login error: ", error)
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to fetch user")
+    
+    if not user_response.data:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
+    
+    stored_user = user_response.data[0]
+    
+    
+    # Verify Password 
+    try:
+        is_valid_password = verify_Password(original_password=user.password, hashed_password=stored_user["password_hash"])
+    
+    except Exception as error:
+        print("Password verify error:", error)
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to login") 
+    
+    if not is_valid_password:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
+
+    if not stored_user["is_active"]:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is in inactive state")
+
+    safe_user = {
+        "id": stored_user["id"],
+        "full_name": stored_user["full_name"],
+        "email": stored_user["email"],
+        "role": stored_user["role"],
+        "is_active": stored_user["is_active"],
+        "created_at" : stored_user.get("created_at")
+    }
+
+    return {
+        "message": "Login successful",
+        "user": safe_user
+    }
