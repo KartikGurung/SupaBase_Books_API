@@ -1,6 +1,6 @@
 from fastapi import FastAPI
-from routers.book_routers import router as book_routers
-from routers.auth_routers import router as auth_routers
+from routers.book_routes import router as book_routes
+from routers.auth_routes import router as auth_routes
 
 # Book / User FastApi
 app = FastAPI(
@@ -9,8 +9,8 @@ app = FastAPI(
     version="1.0.0"
 )
 
-app.include_router(book_routers)
-app.include_router(auth_routers)
+app.include_router(book_routes)
+app.include_router(auth_routes)
 
 @app.get('/', tags=["Root"])
 def home():

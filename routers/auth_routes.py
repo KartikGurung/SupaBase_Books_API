@@ -1,7 +1,10 @@
 from fastapi import APIRouter, HTTPException, status
 from database import supabase
-from models.user_models import (UserRegister, UserLogin, UserActionResponse)
-from security import (hash_Password, verify_Password)
+from models.user_models import (
+    UserRegister, UserLogin, UserActionResponse, TokenResponse, UserResponse)
+from security import (hash_Password, verify_Password, create_access_token)
+
+from dependencies import CurrentUser
 
 # API router Instcance
 
@@ -10,6 +13,21 @@ router = APIRouter(
     tags=["Auth"]
 )
 
+
+@router.get(
+    '/me',
+    response_model=UserResponse,
+    status_code=status.HTTP_200_OK
+)
+def get_my_profile(current_user: CurrentUser):
+    return current_user
+
+
+@router.post(
+    '/register',
+    response_model=UserActionResponse,
+    status_code=status.HTTP_201_CREATED
+)
 
 # User Register(/register)
 
@@ -70,7 +88,7 @@ def register_user(user: UserRegister):
 # User Login (/login)
 
 
-@router.post("/login", response_model=UserActionResponse, status_code=status.HTTP_200_OK)
+@router.post("/login", response_model=TokenResponse, status_code=status.HTTP_200_OK)
 def user_login(user: UserLogin):
     normalized_email = str(user.email).strip().lower()
 
@@ -107,16 +125,16 @@ def user_login(user: UserLogin):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
                             detail="Account is in inactive state")
 
-    safe_user = {
-        "id": stored_user["id"],
-        "full_name": stored_user["full_name"],
-        "email": stored_user["email"],
-        "role": stored_user["role"],
-        "is_active": stored_user["is_active"],
-        "created_at": stored_user.get("created_at")
-    }
+    try:
+        access_token = create_access_token(
+            user_id=str(stored_user["id"])
+        )
+    except Exception as error:
+        print("Access token error:", error)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Unable to complete login")
 
     return {
-        "message": "Login successful",
-        "user": safe_user
+        "access_token": access_token,
+        "token_type": "bearer"
     }
