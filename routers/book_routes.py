@@ -3,7 +3,7 @@ from database import supabase
 from models.book_models import (
     BookCreate, BookPatch, BookUpdate, BookResponse, BookActionResponse)
 
-
+from dependencies import CurrentAdmin
 
 router = APIRouter(
     prefix='/books',
@@ -41,7 +41,7 @@ def get_book_by_id(book_id: int):
 
 
 @router.post('', response_model=BookActionResponse, status_code=status.HTTP_201_CREATED)
-def create_book(book: BookCreate):
+def create_book(book: BookCreate, current_adim: CurrentAdmin):
     book_data = book.model_dump()
     try:
         response = supabase.table("books").insert(
@@ -62,7 +62,7 @@ def create_book(book: BookCreate):
 
 
 @router.put('/{book_id}', response_model=BookActionResponse, status_code=status.HTTP_200_OK)
-def update_book(book_id: int, book: BookUpdate):
+def update_book(book_id: int, book: BookUpdate, current_admin: CurrentAdmin):
     update_book = book.model_dump()
     try:
         response = supabase.table("books").update(
@@ -82,7 +82,7 @@ def update_book(book_id: int, book: BookUpdate):
 
 
 @router.patch('/{book_id}', response_model=BookActionResponse, status_code=status.HTTP_200_OK)
-def patch_book(book_id: int, book: BookPatch):
+def patch_book(book_id: int, book: BookPatch, current_admin: CurrentAdmin):
     patch_book = book.model_dump(exclude_unset=True)
 
     if not patch_book:
@@ -108,7 +108,7 @@ def patch_book(book_id: int, book: BookPatch):
 
 
 @router.delete('/{book_id}', response_model=BookActionResponse, status_code=status.HTTP_200_OK)
-def delete_book(book_id: int):
+def delete_book(book_id: int, current_admin: CurrentAdmin):
     try:
         response = supabase.table("books").delete().eq(
             "id", book_id).select("*").execute()
