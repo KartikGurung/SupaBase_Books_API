@@ -31,6 +31,7 @@ async def request_matrix(request: Request, call_next):
 
     print(request.method, request.url.path,
           response.status_code, f"{process_time:.4f}")
+    return response
 
 
 @app.get('/', tags=["Root"])
